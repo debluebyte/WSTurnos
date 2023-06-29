@@ -1,0 +1,25 @@
+﻿<?xml version="1.0"?>
+<configuration>
+  <configSections/>
+  <connectionStrings>
+    <add name="9001" connectionString="Persist Security Info=False;user id=usuarioDS;password=;Initial Catalog=DS;server=192.168.1.1" providerName="System.Data.SqlClient"/>
+    <add name="9002" connectionString="Persist Security Info=False;user id=usuarioDS;password=;Initial Catalog=DS;server=192.168.2.1" providerName="System.Data.SqlClient"/>
+    <add name="9003" connectionString="Persist Security Info=False;user id=usuarioDS;password=;Initial Catalog=DS;server=192.168.3.1" providerName="System.Data.SqlClient"/>
+    <add name="9004" connectionString="Persist Security Info=False;user id=usuarioDS;password=;Initial Catalog=DS;server=192.168.4.1" providerName="System.Data.SqlClient"/>
+    <add name="9006" connectionString="Persist Security Info=False;user id=usuarioDS;password=;Initial Catalog=DS;server=192.168.6.1" providerName="System.Data.SqlClient"/>
+    <add name="9007" connectionString="Persist Security Info=False;user id=usuarioDS;password=;Initial Catalog=DS;server=192.168.7.1" providerName="System.Data.SqlClient"/>
+    <add name="9009" connectionString="Persist Security Info=False;user id=usuarioDS;password=;Initial Catalog=DS;server=192.168.9.1" providerName="System.Data.SqlClient"/>
+    <add name="WSTurnos.My.MySettings.Setting" connectionString="Persist Security Info=False;user id=usuarioDS;password=;Initial Catalog=DSGRAL;server=192.168.0.105" providerName=""/>
+  </connectionStrings>
+  <system.webServer>
+    <httpProtocol>
+      <customHeaders>
+        <add name="Access-Control-Allow-Origin" value="*"/>
+      </customHeaders>
+    </httpProtocol>
+  </system.webServer>
+  <system.web>
+    <compilation debug="true" strict="false" explicit="true" targetFramework="4.0"/>
+    <httpRuntime/>
+  </system.web>
+</configuration>

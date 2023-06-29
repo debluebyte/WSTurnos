@@ -1,0 +1,51 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="My" GeneratedClassName="MySettings" UseMySettingsClassName="true">
+  <Profiles />
+  <Settings>
+    <Setting Name="SRV9000_PRO1" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Data Source=192.168.0.105;Initial Catalog=DSGRAL;Persist Security Info=True;User ID=UsuarioDS;Connect Timeout=10</Value>
+    </Setting>
+    <Setting Name="SRV9001_PRO" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Data Source=192.168.1.1;Initial Catalog=DS;Persist Security Info=True;User ID=UsuarioDS;Connect Timeout=10</Value>
+    </Setting>
+    <Setting Name="SRV9002_PRO" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Data Source=192.168.2.1;Initial Catalog=DS;Persist Security Info=True;User ID=UsuarioDS;Connect Timeout=10</Value>
+    </Setting>
+    <Setting Name="SRV9003_PRO" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Data Source=192.168.3.1;Initial Catalog=DS;Persist Security Info=True;User ID=UsuarioDS;Connect Timeout=10</Value>
+    </Setting>
+    <Setting Name="SRV9006_PRO" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Data Source=192.168.6.1;Initial Catalog=DS;Persist Security Info=True;User ID=UsuarioDS;Connect Timeout=10</Value>
+    </Setting>
+    <Setting Name="SRV9007_PRO" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Data Source=192.168.7.1;Initial Catalog=DS;Persist Security Info=True;User ID=UsuarioDS;Connect Timeout=10</Value>
+    </Setting>
+    <Setting Name="SRV9009_PRO" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Data Source=192.168.9.1;Initial Catalog=DS;Persist Security Info=True;User ID=UsuarioDS;Connect Timeout=10</Value>
+    </Setting>
+    <Setting Name="SRV9004_PRO" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Data Source=192.168.4.1;Initial Catalog=DS;Persist Security Info=True;User ID=UsuarioDS;Connect Timeout=10</Value>
+    </Setting>
+    <Setting Name="SRV9000_Consumos" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Data Source=192.168.0.105;Initial Catalog=Consumos;Persist Security Info=True;User ID=UsuarioDS;Connect Timeout=10</Value>
+    </Setting>
+    <Setting Name="SRV9000_Externos" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Data Source=192.168.0.105;Initial Catalog=Externos;Persist Security Info=True;User ID=sa2;Password=Ds9000Adm#$%;Connect Timeout=10</Value>
+    </Setting>
+    <Setting Name="SRV9000_WebAccess" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Data Source=192.168.0.105;Initial Catalog=AccesoWeb;Persist Security Info=True;User ID=sa2;Password=Ds9000Adm#$%;Connect Timeout=10</Value>
+    </Setting>
+    <Setting Name="SRV9000_IVR" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Data Source=192.168.0.105;Initial Catalog=AccesoWeb;Persist Security Info=True;User ID=sa2;Password=Ds9000Adm#$%;Connect Timeout=10</Value>
+    </Setting>
+    <Setting Name="SRVCOMBOT" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Data Source=192.168.0.20;Initial Catalog=DSCOM;Persist Security Info=True;User ID=bot;Password=usuariobot;Connect Timeout=10</Value>
+    </Setting>
+    <Setting Name="SRVCOMIVR" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Data Source=192.168.0.20;Initial Catalog=DSCOM;Persist Security Info=True;User ID=ivr;Password=usuarioivr;Connect Timeout=10</Value>
+    </Setting>
+    <Setting Name="SRVCOMQATAR" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">Data Source=192.168.0.105;Initial Catalog=Mundial;Persist Security Info=True;User ID=UsuarioDS;Password=;Connect Timeout=10;Pooling=false</Value>
+    </Setting>
+  </Settings>
+</SettingsFile>
