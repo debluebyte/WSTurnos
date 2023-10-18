@@ -4,6 +4,7 @@ Imports System.ComponentModel
 Imports System.Data.SqlClient
 Imports Newtonsoft.Json
 Imports System.IO
+Imports System.Globalization
 
 
 ' To allow this Web Service to be called from script, using ASP.NET AJAX, uncomment the following line.
@@ -217,10 +218,18 @@ Public Class wa
     End Sub
     <WebMethod()>
 <ScriptMethod(ResponseFormat:=ResponseFormat.Xml, UseHttpGet:=True)>
-    Public Sub Especialidades()
+    Public Sub Especialidades(esMenor As String)
         Dim respuesta As String
 
-        Dim str As String = "exec WA_Especialidades null"
+        If String.IsNullOrEmpty(esMenor) Then
+            esMenor = "0"
+        End If
+        If esMenor <> "0" Then
+            esMenor = "1"
+        End If
+        'Dim str As String = "exec WA_Especialidades null"
+        Dim str As String = "exec WA_Especialidades_MenorMayor null, " + esMenor
+
         Try
             respuesta = LeerDatos(str)
         Catch ex As Exception
@@ -377,7 +386,8 @@ Public Class wa
     End Sub
     <WebMethod()>
 <ScriptMethod(ResponseFormat:=ResponseFormat.Xml, UseHttpGet:=True)>
-    Public Sub AltaPaciente(DNI As Long, Nombre As String, Apellido As String, Prepaga As String, Telefono As String, Mail As String)
+    Public Sub AltaPaciente(DNI As Long, Nombre As String, Apellido As String, Prepaga As String, Telefono As String, Mail As String,
+                            FechaNacimiento As String)
         Dim respuesta As String, oCen As New clsCentros, Centros As List(Of clsCentros)
         Dim lDB As New clsDatabase, Dt As DataTable
 
@@ -390,11 +400,17 @@ Public Class wa
                 Nombre = Nombre.Replace("'", "´")
                 Apellido = Apellido.Replace("'", "´")
                 Telefono = Telefono.Replace("-", "")
-                str = "EXEC WA_AltaPaciente '" & DNI & "', '" & Nombre & "','" & Apellido & "','" & Prepaga & "','" & Telefono & "', '" & Mail & "'"
+
+                Dim fNacimiento As DateTime
+                Try
+                    fNacimiento = DateTime.ParseExact(FechaNacimiento, "dd/MM/yyyy", CultureInfo.InvariantCulture)
+                Catch ex As Exception
+                    fNacimiento = DateTime.ParseExact("01/01/1900", "dd/MM/yyyy", CultureInfo.InvariantCulture)
+                End Try
+
+                str = "EXEC WA_AltaPaciente '" & DNI & "', '" & Nombre & "','" & Apellido & "','" & Prepaga & "','" & Telefono & "', '" & Mail & "'," & fNacimiento & ""
 
                 Dt = lDB.LeerDatos(str)
-                
-
             End If
         Next
 
@@ -1070,7 +1086,7 @@ Public Class wa
                 If dt.Rows.Count > 0 Then
                     For Each r As DataRow In dt.Rows
                         fullDt.Rows.Add(r.Item("Centro"), r.Item("Nombre"), r.Item("Fecha"), r.Item("Hora"), r.Item("IDProf"), r.Item("Profesional"), r.Item("Especialidad"), r.Item("IDEspec"))
-                        
+
                     Next
                 End If
             End If

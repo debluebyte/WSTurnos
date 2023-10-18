@@ -78,7 +78,9 @@ Public Class ivr
         Dim Dt As DataTable
 
         'lDB.AbrirConexion(My.Settings.SRVCOM)
-        Dt = Query("select * from TB_PacientesWebCentros where idPaciente=" & HCGlobal, My.Settings.SRVCOMIVR)
+        'Dt = Query("select * from TB_PacientesWebCentros where idPaciente=" & HCGlobal, My.Settings.SRVCOMIVR)
+
+        Dt = Query("SELECT Centro, MAX(HCLocal) AS HCLocal FROM TB_PacientesWebCentros where idPaciente = " + HCGlobal.ToString() + " GROUP BY Centro", My.Settings.SRVCOMIVR)
 
         For Each r As DataRow In Dt.Rows
             DL.Add(r.Item("Centro"), r.Item("HCLocal"))
