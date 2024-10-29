@@ -3,15 +3,20 @@ Imports System.Web.Script.Services
 Imports System.ComponentModel
 Imports System.Data.SqlClient
 Imports Newtonsoft.Json
+Imports DentalSystem.Services
+Imports DentalSystem.Cross.Domain
 
 ' To allow this Web Service to be called from script, using ASP.NET AJAX, uncomment the following line.
 '<System.Web.Script.Services.ScriptService()> _
-<WebService(Namespace:="http://tempuri.org/")> _
-<WebServiceBinding(ConformsTo:=WsiProfiles.BasicProfile1_1)> _
-<ToolboxItem(False)> _
+<WebService(Namespace:="http://tempuri.org/")>
+<WebServiceBinding(ConformsTo:=WsiProfiles.BasicProfile1_1)>
+<ToolboxItem(False)>
 Public Class ExternosDB
     Inherits WebService
     Dim strCon As String = My.Settings.SRV9000_Externos
+
+    Dim logService As New WebServiceLogSrv()
+    Dim asmx_name As String = "externos"
 
     <WebMethod()>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json, UseHttpGet:=True)>
@@ -45,57 +50,80 @@ Public Class ExternosDB
         Context.Response.Write(respuesta)
     End Sub
     <WebMethod()>
-        <ScriptMethod(ResponseFormat:=ResponseFormat.Json, UseHttpGet:=True)>
-    Public Sub GrabarSolicitudTurno(IdCentro As String, IdPrepaga As String, NroDNI As Integer, NroAfiliado As String, Nombre As String, Apellido As String, NroTelefono As String, eMail As String, ConsultaControl As String, OdonGral As Integer, Endodoncia As Integer, Protesis As Integer, Ortodoncia As Integer, Periodoncia As Integer, Ninos As Integer, Radiologia As Integer, Exodoncia As Integer, ParaUnLunes As Integer, ParaUnMartes As Integer, ParaUnMiercoles As Integer, ParaUnJueves As Integer, ParaUnViernes As Integer, ParaUnSabado As Integer, AntesDe As String, DespuesDe As String, EntreIni As String, EntreFin As String, Observaciones As String, FechaSolicitud As String, NroCelular As String, Deriva As String, Terceros As String)
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json, UseHttpGet:=True)>
+    Public Sub GrabarSolicitudTurno(IdCentro As String, IdPrepaga As String, NroDNI As Integer, NroAfiliado As String, Nombre As String,
+                                    Apellido As String, NroTelefono As String, eMail As String, ConsultaControl As String, OdonGral As Integer,
+                                    Endodoncia As Integer, Protesis As Integer, Ortodoncia As Integer, Periodoncia As Integer, Ninos As Integer,
+                                    Radiologia As Integer, Exodoncia As Integer, ParaUnLunes As Integer, ParaUnMartes As Integer,
+                                    ParaUnMiercoles As Integer, ParaUnJueves As Integer, ParaUnViernes As Integer, ParaUnSabado As Integer,
+                                    AntesDe As String, DespuesDe As String, EntreIni As String, EntreFin As String, Observaciones As String,
+                                    FechaSolicitud As String, NroCelular As String, Deriva As String, Terceros As String)
         Dim strConWeb As String = My.Settings.SRV9000_WebAccess
         Dim respuesta As String
         Dim C As New SqlConnection(strConWeb)
 
-        Dim str As String = "EXEC SP_IngresarSolicitud " & _
-"'" & IdCentro & "'" & _
-",'" & IdPrepaga & "'" & _
-",'" & NroDNI & "'" & _
-",'" & NroAfiliado & "'" & _
-",'" & Nombre & "'" & _
-",'" & Apellido & "'" & _
-",'" & NroTelefono & "'" & _
-",'" & eMail & "'" & _
-",'" & ConsultaControl & "'" & _
-",'" & OdonGral & "'" & _
-",'" & Endodoncia & "'" & _
-",'" & Protesis & "'" & _
-",'" & Ortodoncia & "'" & _
-",'" & Periodoncia & "'" & _
-",'" & Ninos & "'" & _
-",'" & Radiologia & "'" & _
-",'" & Exodoncia & "'" & _
-",'" & ParaUnLunes & "'" & _
-",'" & ParaUnMartes & "'" & _
-",'" & ParaUnMiercoles & "'" & _
-",'" & ParaUnJueves & "'" & _
-",'" & ParaUnViernes & "'" & _
-",'" & ParaUnSabado & "'" & _
-",'" & AntesDe & "'" & _
-",'" & DespuesDe & "'" & _
-",'" & EntreIni & "'" & _
-",'" & EntreFin & "'" & _
-",'" & Observaciones & "'" & _
-",'" & FechaSolicitud & "'" & _
-",'" & NroCelular & "'" & _
-",'" & Deriva & "'" & _
-",'" & Terceros & "'"
+        Dim str As String = "EXEC SP_IngresarSolicitud " &
+                            "'" & IdCentro & "'" &
+                            ",'" & IdPrepaga & "'" &
+                            ",'" & NroDNI & "'" &
+                            ",'" & NroAfiliado & "'" &
+                            ",'" & Nombre & "'" &
+                            ",'" & Apellido & "'" &
+                            ",'" & NroTelefono & "'" &
+                            ",'" & eMail & "'" &
+                            ",'" & ConsultaControl & "'" &
+                            ",'" & OdonGral & "'" &
+                            ",'" & Endodoncia & "'" &
+                            ",'" & Protesis & "'" &
+                            ",'" & Ortodoncia & "'" &
+                            ",'" & Periodoncia & "'" &
+                            ",'" & Ninos & "'" &
+                            ",'" & Radiologia & "'" &
+                            ",'" & Exodoncia & "'" &
+                            ",'" & ParaUnLunes & "'" &
+                            ",'" & ParaUnMartes & "'" &
+                            ",'" & ParaUnMiercoles & "'" &
+                            ",'" & ParaUnJueves & "'" &
+                            ",'" & ParaUnViernes & "'" &
+                            ",'" & ParaUnSabado & "'" &
+                            ",'" & AntesDe & "'" &
+                            ",'" & DespuesDe & "'" &
+                            ",'" & EntreIni & "'" &
+                            ",'" & EntreFin & "'" &
+                            ",'" & Observaciones & "'" &
+                            ",'" & FechaSolicitud & "'" &
+                            ",'" & NroCelular & "'" &
+                            ",'" & Deriva & "'" &
+                            ",'" & Terceros & "'"
 
         Try
+
+            logService.Create(New WebServiceLog() With {
+                    .MethodName = $"GrabarSolicitudTurno ({asmx_name})",
+                    .Parameters = $"Ejecutando SP {str}",
+                    .ExecutionDate = DateTime.Now,
+                    .Success = True,
+                    .ErrorMessage = ""
+                })
+
             respuesta = LeerDatos(str, C)
         Catch ex As Exception
             respuesta = "{""error"":""" & ex.Message.Trim & "-" & " - [" & ex.InnerException.Message & "]""}"
             'Context.Response.Write("{""error"":""" & ex.Message.Trim & "-" & " - [" & ex.InnerException.Message & "]""}")
+
+            logService.Create(New WebServiceLog() With {
+                        .MethodName = $"GrabarSolicitudTurno ({asmx_name})",
+                        .Parameters = $"Error general",
+                        .ExecutionDate = DateTime.Now,
+                        .Success = True,
+                        .ErrorMessage = respuesta
+                    })
         End Try
 
         Context.Response.Write(respuesta)
     End Sub
     <WebMethod()>
-<ScriptMethod(ResponseFormat:=ResponseFormat.Json, UseHttpGet:=True)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json, UseHttpGet:=True)>
     Public Sub LoginSistemas(user As String)
         Dim respuesta As String
 
@@ -130,11 +158,27 @@ Public Class ExternosDB
         Dim respuesta As String
 
         Dim str As String = "EXEC SP_CambiaPass '" & user & "','" & pass & "'"
+
+        logService.Create(New WebServiceLog() With {
+                    .MethodName = $"CambiaPass ({asmx_name})",
+                    .Parameters = $"Ejecutando SP {str}",
+                    .ExecutionDate = DateTime.Now,
+                    .Success = True,
+                    .ErrorMessage = ""
+                })
         Try
             respuesta = Ejecutar(str)
         Catch ex As Exception
             respuesta = "{""error"":""" & ex.Message.Trim & "-" & " - [" & ex.InnerException.Message & "]""}"
             'Context.Response.Write("{""error"":""" & ex.Message.Trim & "-" & " - [" & ex.InnerException.Message & "]""}")
+
+            logService.Create(New WebServiceLog() With {
+                .MethodName = $"CambiaPass ({asmx_name})",
+                .Parameters = $"Error general",
+                .ExecutionDate = DateTime.Now,
+                .Success = True,
+                .ErrorMessage = respuesta
+            })
         End Try
 
         Context.Response.Write(respuesta)
@@ -179,6 +223,12 @@ Public Class ExternosDB
     Public Sub listarPrestaciones(Prepaga As Integer, Afiliado As String, Periodo As String, Usuario As Integer)
         Dim respuesta As String
 
+        If (Periodo = "") Then
+            Periodo = DateTime.Now.Month.ToString().PadLeft(2, "0") + "/" + DateTime.Now.Year.ToString()
+        ElseIf (Periodo.ToUpper() = "TODOS") Then
+            Periodo = ""
+        End If
+
         Dim str As String = "EXEC SP_ListarPrestaciones '" & Prepaga & "','" & Afiliado & "','" & Periodo & "', " & Usuario
         Try
             respuesta = LeerDatos(str)
@@ -195,11 +245,36 @@ Public Class ExternosDB
         Dim respuesta As String
 
         Dim str As String = "EXEC SP_IngresaOdontograma '" & Prepaga & "','" & Afiliado & "','" & Periodo & "','" & Fecha & "','" & idUsuario & " ','" & idProfesional & "','" & Detalle & "'"
+
+        logService.Create(New WebServiceLog() With {
+                    .MethodName = $"CambiaPass ({asmx_name})",
+                    .Parameters = $"Ejecutando SP {str}",
+                    .ExecutionDate = DateTime.Now,
+                    .Success = True,
+                    .ErrorMessage = ""
+                })
+
         Try
             respuesta = Ejecutar(str)
+
+            logService.Create(New WebServiceLog() With {
+                        .MethodName = $"CambiaPass ({asmx_name})",
+                        .Parameters = $"respuesta {respuesta}",
+                        .ExecutionDate = DateTime.Now,
+                        .Success = True,
+                        .ErrorMessage = ""
+                    })
         Catch ex As Exception
             respuesta = "{""error"":""" & ex.Message.Trim & "-" & " - [" & ex.InnerException.Message & "]""}"
             'Context.Response.Write("{""error"":""" & ex.Message.Trim & "-" & " - [" & ex.InnerException.Message & "]""}")
+
+            logService.Create(New WebServiceLog() With {
+                        .MethodName = $"CambiaPass ({asmx_name})",
+                        .Parameters = $"Error general",
+                        .ExecutionDate = DateTime.Now,
+                        .Success = True,
+                        .ErrorMessage = respuesta
+                    })
         End Try
 
         Context.Response.Write(respuesta)

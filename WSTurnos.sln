@@ -1,7 +1,17 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Express 2012 for Web
+# Visual Studio Version 17
+VisualStudioVersion = 17.6.33815.320
+MinimumVisualStudioVersion = 10.0.40219.1
 Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "WSTurnos", "WSTurnos.vbproj", "{BBD3BE22-1537-434A-8B51-AE5385C3BE83}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DentalSystem.Cross", "DentalSystem.Cross\DentalSystem.Cross.csproj", "{44535799-4FB5-4D3D-958E-9FCC2A60B106}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DentalSystem.Infraestructure", "DentalSystem.Infraestructure\DentalSystem.Infraestructure.csproj", "{3C326784-DD2A-44FC-8721-1CE45235A68F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DentalSystem.Services", "DentalSystem.Services\DentalSystem.Services.csproj", "{8F940529-9A8F-462E-BBCF-D2B05AD33480}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EncriptaDesencripta", "EncriptaDesencripta\EncriptaDesencripta.csproj", "{B350B563-7890-41E0-BFB9-09009345B7EC}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -13,8 +23,27 @@ Global
 		{BBD3BE22-1537-434A-8B51-AE5385C3BE83}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{BBD3BE22-1537-434A-8B51-AE5385C3BE83}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BBD3BE22-1537-434A-8B51-AE5385C3BE83}.Release|Any CPU.Build.0 = Release|Any CPU
+		{44535799-4FB5-4D3D-958E-9FCC2A60B106}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{44535799-4FB5-4D3D-958E-9FCC2A60B106}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{44535799-4FB5-4D3D-958E-9FCC2A60B106}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{44535799-4FB5-4D3D-958E-9FCC2A60B106}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3C326784-DD2A-44FC-8721-1CE45235A68F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3C326784-DD2A-44FC-8721-1CE45235A68F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3C326784-DD2A-44FC-8721-1CE45235A68F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3C326784-DD2A-44FC-8721-1CE45235A68F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8F940529-9A8F-462E-BBCF-D2B05AD33480}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8F940529-9A8F-462E-BBCF-D2B05AD33480}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8F940529-9A8F-462E-BBCF-D2B05AD33480}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8F940529-9A8F-462E-BBCF-D2B05AD33480}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B350B563-7890-41E0-BFB9-09009345B7EC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B350B563-7890-41E0-BFB9-09009345B7EC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B350B563-7890-41E0-BFB9-09009345B7EC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B350B563-7890-41E0-BFB9-09009345B7EC}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {4301906E-7B1D-4D21-9EF4-B46DD25AF966}
 	EndGlobalSection
 EndGlobal

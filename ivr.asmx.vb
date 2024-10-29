@@ -3,29 +3,35 @@ Imports System.Web.Script.Services
 Imports System.ComponentModel
 Imports System.Data.SqlClient
 Imports System.Xml
+Imports DentalSystem.Cross.Domain
+Imports DentalSystem.Services
 
 ' To allow this Web Service to be called from script, using ASP.NET AJAX, uncomment the following line.
 '<System.Web.Script.Services.ScriptService()> _
-<WebService(Namespace:="http://tempuri.org/")> _
-<WebServiceBinding(ConformsTo:=WsiProfiles.BasicProfile1_1)> _
-<ToolboxItem(False)> _
+<WebService(Namespace:="http://tempuri.org/")>
+<WebServiceBinding(ConformsTo:=WsiProfiles.BasicProfile1_1)>
+<ToolboxItem(False)>
 Public Class ivr
     Inherits WebService
     Dim strCon As String = My.Settings.SRVCOMIVR
     'Public Cnn As SqlClient.SqlConnection
     Public Cmd As SqlClient.SqlCommand
     Public Da As SqlClient.SqlDataAdapter
+
+    Dim logService As New WebServiceLogSrv()
+    Dim asmx_name As String = "ivr"
+
     <WebMethod()>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Xml, UseHttpGet:=True)>
     Public Sub Hello()
         Dim resp As String
-        resp = "<?xml version=""1.0"" encoding=""utf-8""?>" & vbCrLf & _
-                "<soap12:Envelope xmlns:xsi=""http://www.w3.org/2001/XMLSchema-instance"" xmlns:xsd=""http://www.w3.org/2001/XMLSchema"" xmlns:soap12=""http://www.w3.org/2003/05/soap-envelope"">" & vbCrLf & _
-                "   <soap12:Body>" & vbCrLf & _
-                "    <HelloResponse>" & vbCrLf & _
-                "       HOLA MUNDO" & vbCrLf & _
-                "    </HelloResponse>" & vbCrLf & _
-                "  </soap12:Body>" & vbCrLf & _
+        resp = "<?xml version=""1.0"" encoding=""utf-8""?>" & vbCrLf &
+                "<soap12:Envelope xmlns:xsi=""http://www.w3.org/2001/XMLSchema-instance"" xmlns:xsd=""http://www.w3.org/2001/XMLSchema"" xmlns:soap12=""http://www.w3.org/2003/05/soap-envelope"">" & vbCrLf &
+                "   <soap12:Body>" & vbCrLf &
+                "    <HelloResponse>" & vbCrLf &
+                "       HOLA MUNDO" & vbCrLf &
+                "    </HelloResponse>" & vbCrLf &
+                "  </soap12:Body>" & vbCrLf &
                 "</soap12:Envelope>"
         Context.Response.Write(resp)
     End Sub
@@ -205,12 +211,35 @@ Public Class ivr
             str = "exec IVR_IngresoWeb '" & Centro & "','" & DNI & "', '" & Prepaga & "', '" & Nombre & "', '" & Apellido & "', '" & Telefono & "', '', '" & Especialidad & "', '" & Motivo & "', 'IVR'"
             'str = "exec SP_IVR_IngresoWeb '" & Centro & "','" & DNI & "', '" & Prepaga & "', '" & Nombre & "', '" & Apellido & "', '" & Telefono & "'"
 
+            logService.Create(New WebServiceLog() With {
+                    .MethodName = $"IngresarWeb ({asmx_name})",
+                    .Parameters = $"Ejecutando SP {str}",
+                    .ExecutionDate = DateTime.Now,
+                    .Success = True,
+                    .ErrorMessage = ""
+                })
             Try
                 lDB.AbrirConexion(oCen.ConnStr)
                 respuesta = LeerDatos(str, lDB.Cnn)
+
+                logService.Create(New WebServiceLog() With {
+                        .MethodName = $"IngresarWeb ({asmx_name})",
+                        .Parameters = $"respuesta {respuesta}",
+                        .ExecutionDate = DateTime.Now,
+                        .Success = True,
+                        .ErrorMessage = ""
+                    })
             Catch ex As Exception
                 respuesta = "{""error"":""" & ex.Message.Trim & "-" & " - [" & ex.InnerException.Message & "]""}"
                 'Context.Response.Write("{""error"":""" & ex.Message.Trim & "-" & " - [" & ex.InnerException.Message & "]""}")
+
+                logService.Create(New WebServiceLog() With {
+                            .MethodName = $"IngresarWeb ({asmx_name})",
+                            .Parameters = $"Error general",
+                            .ExecutionDate = DateTime.Now,
+                            .Success = True,
+                            .ErrorMessage = respuesta
+                        })
             End Try
         Else
             respuesta = "{""error"":""" & "Centro temporalmente sin conexión" & "]""}"
@@ -234,12 +263,35 @@ Public Class ivr
             str = "exec WA_IngresoLlamados '" & Centro & "', '" & DNI & "', '" & Prepaga & "', '" & Nombre & "', '" & Apellido & "', '" & Telefono & "', '" & Especialidad & "', '" & Menu1 & "','" & Menu2 & "'"
             'str = "exec SP_IVR_IngresoWeb '" & Centro & "','" & DNI & "', '" & Prepaga & "', '" & Nombre & "', '" & Apellido & "', '" & Telefono & "'"
 
+            logService.Create(New WebServiceLog() With {
+                    .MethodName = $"IngresarLlamado ({asmx_name})",
+                    .Parameters = $"Ejecutando SP {str}",
+                    .ExecutionDate = DateTime.Now,
+                    .Success = True,
+                    .ErrorMessage = ""
+                })
             Try
                 lDB.AbrirConexion(oCen.ConnStr)
                 respuesta = LeerDatos(str, lDB.Cnn)
+
+                logService.Create(New WebServiceLog() With {
+                    .MethodName = $"IngresarLlamado ({asmx_name})",
+                    .Parameters = $"respuesta {respuesta}",
+                    .ExecutionDate = DateTime.Now,
+                    .Success = True,
+                    .ErrorMessage = ""
+                })
             Catch ex As Exception
                 respuesta = "{""error"":""" & ex.Message.Trim & "-" & " - [" & ex.InnerException.Message & "]""}"
                 'Context.Response.Write("{""error"":""" & ex.Message.Trim & "-" & " - [" & ex.InnerException.Message & "]""}")
+
+                logService.Create(New WebServiceLog() With {
+                    .MethodName = $"IngresarLlamado ({asmx_name})",
+                    .Parameters = $"Error general",
+                    .ExecutionDate = DateTime.Now,
+                    .Success = True,
+                    .ErrorMessage = respuesta
+                })
             End Try
         Else
             respuesta = "{""error"":""" & "Centro temporalmente sin conexión" & "]""}"
@@ -413,11 +465,35 @@ Public Class ivr
         'pac = dt.Rows(0).Item("hclocal")
 
         str = "EXEC SP_IVR_ConfirmaTurno '" & Centro & "','" & Paciente & "', '" & Dia & "','" & Espec & "','" & Prof & "','" & Accion & "'"
+
+        logService.Create(New WebServiceLog() With {
+                    .MethodName = $"ConfirmarTurno ({asmx_name})",
+                    .Parameters = $"Ejecutando SP {str}",
+                    .ExecutionDate = DateTime.Now,
+                    .Success = True,
+                    .ErrorMessage = ""
+                })
         Try
             respuesta = LeerDatos(str)
+
+            logService.Create(New WebServiceLog() With {
+            .MethodName = $"ConfirmarTurno ({asmx_name})",
+            .Parameters = $"respuesta {respuesta}",
+            .ExecutionDate = DateTime.Now,
+            .Success = True,
+            .ErrorMessage = ""
+        })
         Catch ex As Exception
             respuesta = "{""error"":""" & ex.Message.Trim & "-" & " - [" & ex.InnerException.Message & "]""}"
             'Context.Response.Write("{""error"":""" & ex.Message.Trim & "-" & " - [" & ex.InnerException.Message & "]""}")
+
+            logService.Create(New WebServiceLog() With {
+            .MethodName = "ConfirmarTurno  ({asmx_name})",
+            .Parameters = $"Error general",
+            .ExecutionDate = DateTime.Now,
+            .Success = True,
+            .ErrorMessage = respuesta
+        })
         End Try
 
         Context.Response.Write(respuesta)
