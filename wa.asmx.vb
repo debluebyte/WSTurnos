@@ -1980,5 +1980,40 @@ errHandler:
     '       Context.Response.Write(respuesta)
     '   End Sub
 
+    <WebMethod()>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json, UseHttpGet:=True)>
+    Public Sub RegistrarAccionPaciente(Accion As String, jsonData As String)
+        Dim respuestaJson As String = ""
+        Dim lDB As New clsDatabase
+        Dim logEntry As New WebServiceLog()
+        logEntry.MethodName = $"RegistrarAccionPaciente ({asmx_name})"
+        logEntry.ExecutionDate = DateTime.Now
+        logEntry.Success = True
+
+        Try
+
+            logService.Create(New WebServiceLog() With {
+                    .MethodName = $"{Accion})",
+                    .Parameters = $"{jsonData}",
+                    .ExecutionDate = DateTime.Now,
+                    .Success = True,
+                    .ErrorMessage = ""
+                })
+
+
+            respuestaJson = "{""respuesta"": 1, ""mensaje"": ""Acción registrada correctamente""}"
+
+        Catch ex As Exception
+            respuestaJson = "{""respuesta"": 0, ""mensaje"": ""Error en el servidor: " & ex.Message & """}"
+            logEntry.Success = False
+            logEntry.ErrorMessage = ex.Message
+        End Try
+
+        logService.Create(logEntry)
+
+        ' Devolver respuesta JSON
+        Context.Response.ContentType = "application/json; charset=utf-8"
+        Context.Response.Write(respuestaJson)
+    End Sub
 
 End Class
