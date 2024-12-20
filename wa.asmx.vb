@@ -1986,14 +1986,14 @@ errHandler:
         Dim respuestaJson As String = ""
         Dim lDB As New clsDatabase
         Dim logEntry As New WebServiceLog()
-        logEntry.MethodName = $"RegistrarAccionPaciente ({asmx_name})"
+        logEntry.MethodName = $"RegistrarAccionPaciente ({asmx_name}) - RegistrarAccionPaciente"
         logEntry.ExecutionDate = DateTime.Now
         logEntry.Success = True
 
         Try
 
             logService.Create(New WebServiceLog() With {
-                    .MethodName = $"{Accion})",
+                    .MethodName = $"wa.asmx - RegistrarAccionPaciente -> {Accion}",
                     .Parameters = $"{jsonData}",
                     .ExecutionDate = DateTime.Now,
                     .Success = True,
@@ -2007,9 +2007,11 @@ errHandler:
             respuestaJson = "{""respuesta"": 0, ""mensaje"": ""Error en el servidor: " & ex.Message & """}"
             logEntry.Success = False
             logEntry.ErrorMessage = ex.Message
-        End Try
+            logEntry.Parameters = jsonData
+            logEntry.MethodName = $"wa.asmx - RegistrarAccionPaciente -> {Accion}"
 
-        logService.Create(logEntry)
+            logService.Create(logEntry)
+        End Try
 
         ' Devolver respuesta JSON
         Context.Response.ContentType = "application/json; charset=utf-8"
