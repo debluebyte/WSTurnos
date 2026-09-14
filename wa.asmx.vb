@@ -9,6 +9,7 @@ Imports log4net
 Imports Newtonsoft.Json.Linq
 Imports DentalSystem.Services
 Imports DentalSystem.Cross.Domain
+Imports System.Web.Script.Serialization
 
 ' To allow this Web Service to be called from script, using ASP.NET AJAX, uncomment the following line.
 '<System.Web.Script.Services.ScriptService()> _
@@ -543,56 +544,6 @@ Public Class wa
 
     End Function
 
-
-
-    '<WebMethod()>
-    '<ScriptMethod(ResponseFormat:=ResponseFormat.Xml, UseHttpGet:=True)>
-    'Public Sub AltaPaciente(DNI As Long, Nombre As String, Apellido As String, Prepaga As String, Telefono As String, Mail As String,
-    '                        FechaNacimiento As String)
-
-
-    '    logService.Create(New WebServiceLog() With {
-    '        .MethodName = "AltaPaciente",
-    '        .Parameters = $"{{""DNI"": ""{DNI}"", ""Nombre"": ""{Nombre}"", ""Apellido"": ""{Apellido}"", ""Prepaga"": ""{Prepaga}"", ""Telefono"": ""{Telefono}"", ""Mail"": ""{Mail}"", ""FechaNacimiento"": ""{FechaNacimiento}""}}",
-    '        .ExecutionDate = DateTime.Now,
-    '        .Success = True,
-    '        .ErrorMessage = ""
-    '    })
-
-    '    Dim respuesta As String, oCen As New clsCentros, Centros As List(Of clsCentros)
-    '    Dim lDB As New clsDatabase, Dt As DataTable
-
-    '    Dim str As String
-
-    '    Centros = oCen.Info
-    '    For Each o As clsCentros In Centros
-    '        If oCen.Conectado(o.ID) Then
-    '            lDB.AbrirConexion(o.ConnStr)
-    '            Nombre = Nombre.Replace("'", "´")
-    '            Apellido = Apellido.Replace("'", "´")
-    '            Telefono = Telefono.Replace("-", "")
-
-    '            Dim fNacimiento As DateTime
-    '            Try
-    '                fNacimiento = DateTime.ParseExact(FechaNacimiento, "dd/MM/yyyy", CultureInfo.InvariantCulture)
-    '            Catch ex As Exception
-    '                fNacimiento = DateTime.ParseExact("01/01/1900", "dd/MM/yyyy", CultureInfo.InvariantCulture)
-    '            End Try
-
-    '            str = "EXEC WA_AltaPaciente '" & DNI & "', '" & Nombre & "','" & Apellido & "','" & Prepaga & "','" & Telefono & "', '" & Mail & "','" & FechaNacimiento & "'"
-
-    '            Dt = lDB.LeerDatos(str)
-    '        End If
-    '    Next
-
-    '    'Ejecutar("exec SP_SincroWeb 0,9001")
-
-    '    respuesta = "{""Respuesta"":""Ok""}"
-    '    lDB.Cerrar() : lDB = Nothing
-
-    '    Context.Response.ContentType = "application/json; charset=utf-8"
-    '    Context.Response.Write(respuesta)
-    'End Sub
 
     <WebMethod()>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Xml, UseHttpGet:=True)>
@@ -1620,23 +1571,7 @@ Public Class wa
         End If
 
     End Function
-    '    Public Function AbrirConexion(Optional strcon As String = "") As SqlClient.SqlConnection
-    '        Dim tempCnn As New SqlClient.SqlConnection
-    '        On Error GoTo errHandler
 
-    '        If strcon = "" Then
-    '            tempCnn.ConnectionString = My.Settings.SRV9000_PRO
-    '            tempCnn.Open()
-    '        Else
-    '            tempCnn.ConnectionString = strcon
-    '            tempCnn.Open()
-    '        End If
-    '        Cnn = tempCnn
-    '        AbrirConexion = tempCnn
-
-    '        Exit Function
-
-    'errHandler:
 
     '    End Function
     Public Function Query(Cadena As String, strcon As String) As DataTable
@@ -1850,136 +1785,6 @@ errHandler:
         Return value
     End Function
 
-    '<WebMethod()>
-    '<ScriptMethod(ResponseFormat:=ResponseFormat.Json, UseHttpGet:=True)>
-    'Public Sub InsertarRespuestaRemate(jsonData As String)
-    '    Dim respuestaJson As String = ""
-    '    Dim lDB As New clsDatabase
-
-    '    log4net.Config.XmlConfigurator.Configure()
-
-    '    log.Info("Inicio de InsertarRespuestaRemate")
-
-    '    Try
-    '        ' Deserializar el JSON a un objeto Dictionary
-    '        Dim datos As Dictionary(Of String, Object) = JsonConvert.DeserializeObject(Of Dictionary(Of String, Object))(jsonData)
-
-    '        'Ejemplo de json
-    '        '{
-    '        '    "HC": 12345,
-    '        '    "DNI": 67890,
-    '        '    "respuesta": 1,
-    '        '    "WhatsApp": "+5491112345678",
-    '        '    "TNue_Dia": "2024-10-11",
-    '        '    "TNue_Hora": "10:30",
-    '        '    "TNue_Profesional": 123,
-    '        '    "TNue_Especialidad": "Odontologia",
-    '        '    "TNue_Modulos": 2
-    '        '}
-
-    '        ' Extraer los datos deserializados
-    '        Dim Centro As String = Convert.ToString(datos("Centro"))
-    '        Dim HC As Integer = Convert.ToInt32(datos("HC"))
-    '        Dim DNI As Integer = Convert.ToInt32(datos("DNI"))
-    '        Dim Accion As Integer = Convert.ToInt32(datos("Accion"))
-    '        Dim TNue_Dia As String = Convert.ToString(datos("TNue_Dia"))
-    '        Dim TNue_Hora As String = Convert.ToString(datos("TNue_Hora"))
-    '        Dim TNue_Profesional As Integer = Convert.ToInt32(datos("TNue_Profesional"))
-    '        Dim TNue_Especialidad As String = Convert.ToString(datos("TNue_Especialidad"))
-    '        Dim TNue_Modulos As Integer = Convert.ToInt32(datos("TNue_Modulos"))
-    '        Dim TVie_Dia As String = Convert.ToString(datos("TVie_Dia"))
-    '        Dim TVie_Hora As String = Convert.ToString(datos("TVie_Hora"))
-    '        Dim TVie_Profesional As Integer = Convert.ToInt32(datos("TVie_Profesional"))
-    '        Dim TVie_Especialidad As String = Convert.ToString(datos("TVie_Especialidad"))
-    '        Dim TVie_Modulos As Integer = Convert.ToInt32(datos("TVie_Modulos"))
-    '        Dim ErrorMsg As String = If(datos.ContainsKey("Error"), Convert.ToString(datos("Error")), "")
-
-
-    '        ' Abrir conexión a la base de datos
-    '        lDB.AbrirConexion(My.Settings.SRVCOMBOT)
-
-    '        ' Llamar al SP para insertar la respuesta del paciente
-    '        Dim strInsertarLog As String = $"EXEC SP_InsertarRemateLog '{Centro}', {HC}, {DNI}, {Accion}, '{TNue_Dia}', '{TNue_Hora}', {TNue_Profesional}, '{TNue_Especialidad}', {TNue_Modulos}, '{TVie_Dia}', '{TVie_Hora}', {TVie_Profesional}, '{TVie_Especialidad}', {TVie_Modulos}, '{ErrorMsg}'"
-
-
-    '        ' Ejecutar el SP y obtener la respuesta
-    '        Dim resultado As String = Ejecutar(strInsertarLog, lDB.Cnn)
-
-    '        If resultado = "ok" Then
-    '            respuestaJson = "{""respuesta"": 1, ""mensaje"": ""Registro insertado correctamente""}"
-    '        Else
-    '            respuestaJson = "{""respuesta"": 4, ""mensaje"": ""No se pudo insertar el registro. Error: " & resultado & """}"
-    '        End If
-
-    '        ' Cerrar la conexión
-    '        lDB.Cerrar()
-
-    '    Catch ex As Exception
-    '        respuestaJson = "{""respuesta"": 4, ""mensaje"": ""Error en el servidor: " & ex.Message.Trim() & """}"
-    '    End Try
-
-    '    ' Devolver respuesta JSON
-    '    Context.Response.ContentType = "application/json; charset=utf-8"
-    '    Context.Response.Write(respuestaJson)
-    'End Sub
-
-
-
-    '   <WebMethod()>
-    '<ScriptMethod(ResponseFormat:=ResponseFormat.Json, UseHttpGet:=True)>
-    '   Public Sub OfrecerTurnos(Centro As String, Desde As Integer, Especialidad As String, Profesional As Integer, Modulos As Integer)
-    '       Dim respuesta As String = ""
-    '       Dim lDB As New clsDatabase
-
-    '       Try
-    '           ' Abrir conexión a la base de datos
-    '           lDB.AbrirConexion(My.Settings.SRVCOMBOT)
-
-    '           ' Ejecutar el SP que busca los turnos
-    '           Dim strTurnos As String = "EXEC WA_RemateTurnos"
-    '           Dim turnos As String = LeerDatos(strTurnos, lDB.Cnn)
-
-    '           ' Ejecutar el SP que busca pacientes
-    '           Dim strPacientes As String = "EXEC WA_RematePacientes '" & Desde & "', '" & Especialidad & "','" & Profesional & "','" & Modulos & "'"
-    '           Dim pacientes As String = LeerDatos(strPacientes, lDB.Cnn)
-
-
-    '           ' Deserializar turnos y pacientes
-    '           Dim turnosList = JsonConvert.DeserializeObject(Of List(Of Dictionary(Of String, Object)))(turnos)
-    '           Dim pacientesList = JsonConvert.DeserializeObject(Of List(Of Dictionary(Of String, Object)))(pacientes)
-
-    '           ' Recorrer cada turno y paciente para registrar en TB_RematesLog
-    '           For Each turno In turnosList
-    '               For Each paciente In pacientesList
-    '                   ' Insertar los datos en TB_RematesLog
-    '                   Dim strInsertLog As String = "EXEC SP_InsertarRemateLog '" & Centro & "', GETDATE(), " & paciente("HC") & ", " & paciente("DNI") & ", NULL, NULL, '" &
-    '                                turno("Dia") & "', '" & turno("Hora") & "', " & turno("Profesional") & ", '" & turno("Especialidad") & "', " &
-    '                                turno("Modulos") & ", NULL, NULL, NULL, NULL, NULL"
-
-    '                   Ejecutar(strInsertLog, lDB.Cnn)
-    '               Next
-    '           Next
-
-    '           ' Serializar los resultados
-    '           Dim result As New Dictionary(Of String, Object) From {
-    '               {"Turnos", JsonConvert.DeserializeObject(turnos)},
-    '               {"Pacientes", JsonConvert.DeserializeObject(pacientes)}
-    '           }
-
-    '           respuesta = JsonConvert.SerializeObject(result, Formatting.Indented)
-
-    '           ' Cerrar la conexión a la base de datos
-    '           lDB.Cerrar()
-
-    '       Catch ex As Exception
-    '           respuesta = "{""error"":""" & ex.Message.Trim() & """}"
-    '       End Try
-
-    '       ' Devolver respuesta JSON
-    '       Context.Response.ContentType = "application/json; charset=utf-8"
-    '       Context.Response.Write(respuesta)
-    '   End Sub
-
     <WebMethod()>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json, UseHttpGet:=True)>
     Public Sub RegistrarAccionPaciente(Accion As String, jsonData As String)
@@ -2018,4 +1823,70 @@ errHandler:
         Context.Response.Write(respuestaJson)
     End Sub
 
+    <WebMethod()>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json, UseHttpGet:=False)>
+    Public Function obtenerMasInfoPresupuesto(NroCentro As Integer, nroPresupuesto As Integer, DarDeBajaPresupuesto As Integer) As String
+        Dim respuestaJson As New Dictionary(Of String, Object)()
+        Dim logEntry As New WebServiceLog()
+        logEntry.MethodName = $"obtenerMasInfoPresupuesto ({asmx_name})"
+        logEntry.ExecutionDate = DateTime.Now
+        logEntry.Success = True
+
+        Try
+            logService.Create(New WebServiceLog() With {
+                .MethodName = $"wa.asmx - obtenerMasInfoPresupuesto",
+                .Parameters = $"{NroCentro} - {nroPresupuesto} - {DarDeBajaPresupuesto}",
+                .ExecutionDate = DateTime.Now,
+                .Success = True,
+                .ErrorMessage = ""
+            })
+
+            ' Si el parámetro DarDeBajaPresupuesto es 1, se ejecuta el procedimiento para rechazar el presupuesto
+            If DarDeBajaPresupuesto = 1 Then
+                Dim resultadoRechazo As String = New DataRetrieverSrv().PresupuestoRechazar(NroCentro, nroPresupuesto)
+                respuestaJson("respuesta") = 1  ' Código de éxito
+                respuestaJson("mensaje") = "Presupuesto rechazado con éxito"
+                respuestaJson("detalle") = resultadoRechazo
+            Else
+                ' Si no es 1, se obtiene el texto del presupuesto como antes
+                Dim textoPresupuesto As String = New DataRetrieverSrv().PresupuestoTextoTipo(NroCentro, nroPresupuesto)
+                respuestaJson("respuesta") = 1  ' Código de éxito
+                respuestaJson("textoPresupuesto") = textoPresupuesto
+            End If
+
+        Catch ex As Exception
+            respuestaJson("respuesta") = 0
+            respuestaJson("mensaje") = "Error en el servidor: " & ex.Message
+            logEntry.Success = False
+            logEntry.ErrorMessage = ex.Message
+            logEntry.Parameters = $"{NroCentro} - {nroPresupuesto} - {DarDeBajaPresupuesto}"
+
+            logService.Create(logEntry)
+        End Try
+
+        ' Serializar y devolver la respuesta JSON
+        Dim serializer As New JavaScriptSerializer()
+        Return serializer.Serialize(respuestaJson)
+    End Function
+
+    <WebMethod()>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Xml, UseHttpGet:=True)>
+    Public Sub ProcesarRespuestasPresupuestos(IdPresupuesto As String, Centro As String, NumeroRespuesta As String)
+        Dim respuesta As String
+
+        Dim str As String
+        str = "exec WA_ProcesarRespuestasPresupuestos '" & IdPresupuesto.Replace("'", "''") & "', '" &
+          Centro.Replace("'", "''") & "', '" & NumeroRespuesta.Replace("'", "''") & "'"
+
+        Try
+            respuesta = LeerDatos(str)
+        Catch ex As Exception
+            Dim inner As String = ""
+            If ex.InnerException IsNot Nothing Then inner = " - [" & ex.InnerException.Message & "]"
+            respuesta = "{""error"":""" & ex.Message.Trim & inner & """}"
+        End Try
+
+        Context.Response.ContentType = "application/json; charset=utf-8"
+        Context.Response.Write(respuesta)
+    End Sub
 End Class
