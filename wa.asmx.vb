@@ -1509,8 +1509,6 @@ Public Class wa
         Return Resp
 
     End Function
-
-
     Function LeerDatos(query As String, Optional Cnn As SqlConnection = Nothing) As String
         Dim C As New SqlConnection(strCon)
 
@@ -1571,9 +1569,6 @@ Public Class wa
         End If
 
     End Function
-
-
-    '    End Function
     Public Function Query(Cadena As String, strcon As String) As DataTable
         Dim Dt As New DataTable, Cnn As New SqlConnection
         On Error GoTo errHandler
@@ -1597,7 +1592,6 @@ Public Class wa
 errHandler:
         'uErr = Err.Description
     End Function
-
     <WebMethod()>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json, UseHttpGet:=True)>
     Public Sub OfrecerTurnos(Centro As String, Desde As Integer, Especialidad As String, Profesional As Integer, Modulos As Integer)
@@ -1651,8 +1645,6 @@ errHandler:
         Context.Response.ContentType = "application/json; charset=utf-8"
         Context.Response.Write(respuesta)
     End Sub
-
-
     <WebMethod()>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json, UseHttpGet:=True)>
     Public Sub InsertarRespuestaRemate(jsonData As String)
@@ -1775,8 +1767,6 @@ errHandler:
         Context.Response.Write(respuestaJson)
         log.Info("Fin de InsertarRespuestaRemate")
     End Sub
-
-    ' Función para remover ceros a la izquierda de una cadena
     Private Function RemoveLeadingZeros(value As String) As String
         ' Si el valor no está vacío, remover los ceros a la izquierda
         If Not String.IsNullOrEmpty(value) Then
@@ -1784,7 +1774,6 @@ errHandler:
         End If
         Return value
     End Function
-
     <WebMethod()>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json, UseHttpGet:=True)>
     Public Sub RegistrarAccionPaciente(Accion As String, jsonData As String)
@@ -1822,7 +1811,6 @@ errHandler:
         Context.Response.ContentType = "application/json; charset=utf-8"
         Context.Response.Write(respuestaJson)
     End Sub
-
     <WebMethod()>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json, UseHttpGet:=False)>
     Public Function obtenerMasInfoPresupuesto(NroCentro As Integer, nroPresupuesto As Integer, DarDeBajaPresupuesto As Integer) As String
@@ -1868,7 +1856,6 @@ errHandler:
         Dim serializer As New JavaScriptSerializer()
         Return serializer.Serialize(respuestaJson)
     End Function
-
     <WebMethod()>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Xml, UseHttpGet:=True)>
     Public Sub ProcesarRespuestasPresupuestos(IdPresupuesto As String, Centro As String, NumeroRespuesta As String)
@@ -1889,4 +1876,172 @@ errHandler:
         Context.Response.ContentType = "application/json; charset=utf-8"
         Context.Response.Write(respuesta)
     End Sub
+
+    ''' <summary>Vigencia por defecto de los links del portal: 1 anio.</summary>
+    Private Const VIGENCIA_HORAS_DEFAULT As Integer = 8760
+
+    ''' <summary>
+    ''' Trello #271 - Ingreso a MiDentalSystem / integracion bot.
+    ''' Devuelve el link del portal para un celular.
+    ''' Envuelve dbo.WA_PortalLink (base DSCOM) y, si el celular es de un
+    ''' paciente, agrega nombre y apellido con dbo.WA_PortalPacienteNombre.
+    '''
+    ''' Uso (GET):
+    '''   /WSTurnos/wa.asmx/ObtenerLinkPortal?celular=%2B54%209%2011%205555-0003
+    '''   /WSTurnos/wa.asmx/ObtenerLinkPortal?celular=5491155550003&amp;vigenciaHoras=72
+    '''
+    ''' vigenciaHoras y baseUrl son opcionales y se leen del querystring
+    ''' (los WebMethod de asmx no admiten parametros Optional en la firma).
+    ''' vigenciaHoras: si no viene, se usan 8760 hs (1 anio).
+    ''' baseUrl: si no viene, el SP usa la configurada en WA_PortalConfig.
+    '''
+    ''' Respuesta:
+    '''   {"link":"...","token":"...","celular":"5491155550003","esPaciente":true,
+    '''    "nombre":"Juan","apellido":"Perez","centro":"9001","error":""}
+    '''   {"link":"","token":"","celular":"","esPaciente":false,
+    '''    "nombre":"","apellido":"","centro":"","error":"Celular invalido"}
+    ''' </summary>
+    <WebMethod()>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Xml, UseHttpGet:=True)>
+    Public Sub ObtenerLinkPortal(celular As String)
+
+        Dim oLink As String = ""
+        Dim oToken As String = ""
+        Dim oCelular As String = ""
+        Dim oEsPaciente As Boolean = False
+        Dim oNombre As String = ""
+        Dim oApellido As String = ""
+        Dim oCentro As String = ""
+        Dim oError As String = ""
+
+        Try
+            If String.IsNullOrWhiteSpace(celular) Then
+                Throw New ArgumentException("El parametro celular es obligatorio.")
+            End If
+
+            Dim vigenciaHoras As String = ""
+            Dim baseUrl As String = ""
+
+            If Context IsNot Nothing AndAlso Context.Request IsNot Nothing Then
+                vigenciaHoras = Convert.ToString(Context.Request("vigenciaHoras"))
+                baseUrl = Convert.ToString(Context.Request("baseUrl"))
+            End If
+
+            Using C As New SqlConnection(strCon)
+                C.Open()
+
+                Using cmd As New SqlCommand("dbo.WA_PortalLink", C)
+                    cmd.CommandType = CommandType.StoredProcedure
+                    cmd.CommandTimeout = 30
+
+                    cmd.Parameters.Add("@Celular", SqlDbType.VarChar, 30).Value = celular.Trim()
+
+                    ' Vigencia por defecto: 1 anio (8760 hs). El default del SP es 72,
+                    ' asi que se manda siempre salvo que la llamada pida otra cosa.
+                    Dim vh As Integer = VIGENCIA_HORAS_DEFAULT
+                    If Integer.TryParse(Trim(vigenciaHoras), vh) = False OrElse vh < 1 Then
+                        vh = VIGENCIA_HORAS_DEFAULT
+                    End If
+                    cmd.Parameters.Add("@VigenciaHoras", SqlDbType.Int).Value = vh
+
+                    If Not String.IsNullOrWhiteSpace(baseUrl) Then
+                        cmd.Parameters.Add("@BaseUrl", SqlDbType.VarChar, 200).Value = baseUrl.Trim()
+                    End If
+
+                    ' El SP devuelve una fila: Token, Link, Celular (normalizado), EsPaciente.
+                    Using dr As SqlDataReader = cmd.ExecuteReader()
+                        If dr.Read() Then
+                            oToken = LeerCampoTexto(dr, "Token")
+                            oLink = LeerCampoTexto(dr, "Link")
+                            oCelular = LeerCampoTexto(dr, "Celular")
+                            oEsPaciente = LeerCampoBool(dr, "EsPaciente")
+                        End If
+                    End Using
+                End Using
+
+                ' Nombre y apellido solo si ya sabemos que hay ficha: evita
+                ' consultar los centros por linked server al pedo.
+                If oEsPaciente AndAlso Not String.IsNullOrEmpty(oCelular) Then
+                    Try
+                        Using cmdP As New SqlCommand("dbo.WA_PortalPacienteNombre", C)
+                            cmdP.CommandType = CommandType.StoredProcedure
+                            cmdP.CommandTimeout = 30
+                            cmdP.Parameters.Add("@Celular", SqlDbType.VarChar, 30).Value = oCelular
+
+                            Using drP As SqlDataReader = cmdP.ExecuteReader()
+                                If drP.Read() Then
+                                    oNombre = LeerCampoTexto(drP, "Nombre")
+                                    oApellido = LeerCampoTexto(drP, "Apellido")
+                                    oCentro = LeerCampoTexto(drP, "Centro")
+                                End If
+                            End Using
+                        End Using
+                    Catch
+                        ' El link no se cae por no poder resolver el nombre.
+                        oNombre = ""
+                        oApellido = ""
+                        oCentro = ""
+                    End Try
+                End If
+            End Using
+
+            If String.IsNullOrEmpty(oLink) Then
+                oError = "No se obtuvo link para el celular informado."
+            End If
+
+        Catch ex As Exception
+            Dim inner As String = ""
+            If ex.InnerException IsNot Nothing Then inner = " - [" & ex.InnerException.Message & "]"
+            oLink = ""
+            oToken = ""
+            oCelular = ""
+            oEsPaciente = False
+            oNombre = ""
+            oApellido = ""
+            oCentro = ""
+            oError = ex.Message.Trim & inner
+        End Try
+
+        Dim jo As New JObject()
+        jo("link") = oLink
+        jo("token") = oToken
+        jo("celular") = oCelular
+        jo("esPaciente") = oEsPaciente     ' booleano JSON real, no el bit de SQL
+        jo("nombre") = oNombre
+        jo("apellido") = oApellido
+        jo("centro") = oCentro
+        jo("error") = oError
+
+        Context.Response.ContentType = "application/json; charset=utf-8"
+        Context.Response.Write(jo.ToString(Formatting.None))
+    End Sub
+
+    ''' <summary>Lee una columna de texto tolerando que no exista o venga NULL.</summary>
+    Private Function LeerCampoTexto(dr As SqlDataReader, columna As String) As String
+        Try
+            Dim i As Integer = dr.GetOrdinal(columna)
+            If dr.IsDBNull(i) Then Return ""
+            Return Convert.ToString(dr.GetValue(i)).Trim()
+        Catch
+            Return ""
+        End Try
+    End Function
+
+    ''' <summary>Lee una columna bit/int/char y la convierte a booleano.</summary>
+    Private Function LeerCampoBool(dr As SqlDataReader, columna As String) As Boolean
+        Try
+            Dim i As Integer = dr.GetOrdinal(columna)
+            If dr.IsDBNull(i) Then Return False
+
+            Dim v As Object = dr.GetValue(i)
+            If TypeOf v Is Boolean Then Return CBool(v)
+
+            Dim s As String = Convert.ToString(v).Trim()
+            If s = "1" OrElse String.Equals(s, "true", StringComparison.OrdinalIgnoreCase) Then Return True
+            Return False
+        Catch
+            Return False
+        End Try
+    End Function
+
 End Class
